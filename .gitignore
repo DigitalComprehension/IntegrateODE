@@ -1,0 +1,19 @@
+# Executables
+Tests/*
+!Tests/*.f90
+
+Alg/*
+!Alg/*.f90
+
+# Compiled Object files
+*.o
+
+#Compiled Libraries
+*.a
+
+# Module files
+*.mod
+
+# Any outputs of using the library
+*.dat
+*.png
