@@ -22,7 +22,7 @@ $(ALGOBJ): Algorithms/%.o: Algorithms/%.f90
 $(TESTOBJ): Tests/%.o: Tests/%.f90
 	gfortran -c $< -o $@
 
-Tests/%: Tests/%.o
+Tests/%: Tests/%.o IntegrateODE.a
 	gfortran $< IntegrateODE.a -o $@ -z execstack
 
 clean:
