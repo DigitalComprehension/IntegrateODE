@@ -18,9 +18,7 @@ program TestExponential
 
         real(kind=double) :: t0, tf, x0(1)
         integer :: num_vars, method
-        integer :: num_steps
-        ! num_steps should be replaced by rtol and atol when adaptive step
-        ! sizing is implemented
+        real(kind=double) :: rtol, atol
         procedure(dxdt), pointer :: derivs
 
         integer :: num_points
@@ -32,10 +30,11 @@ program TestExponential
         x0(1) = 1
         num_vars = 1
         method = 101
-        num_steps = 10
+        rtol = 1.0d-3
+        atol = 1.0d-6
         derivs => ExpDeriv
 
-        call Integrate(t0, tf, x0, num_vars, method, num_steps, derivs, &
+        call Integrate(t0, tf, x0, num_vars, method, rtol, atol, derivs, &
                 num_points, t, x)
 
         open(newunit=fout, file="TestExponential.dat", action="WRITE", &

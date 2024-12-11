@@ -20,9 +20,7 @@ program TestChaotic
 
         real(kind=double) :: t0, tf, x0(3)
         integer :: num_vars, method
-        integer :: num_steps
-        ! num_steps should be replaced by rtol and atol when adaptive step
-        ! sizing is implemented
+        real(kind=double) :: rtol, atol
         procedure(dxdt), pointer :: derivs
 
         integer :: num_points
@@ -36,10 +34,11 @@ program TestChaotic
         x0(3) = 0
         num_vars = 3
         method = 101
-        num_steps = 100
+        rtol = 1.0d-10
+        atol = 1.0d-12
         derivs => ChaoticDeriv
 
-        call Integrate(t0, tf, x0, num_vars, method, num_steps, derivs, &
+        call Integrate(t0, tf, x0, num_vars, method, rtol, atol, derivs, &
                 num_points, t, x)
 
         open(newunit=fout, file="TestChaotic.dat", action="WRITE", &

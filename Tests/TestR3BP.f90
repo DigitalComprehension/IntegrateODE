@@ -38,9 +38,7 @@ program TestR3BP
 
         real(kind=double) :: t0, tf, x0(4)
         integer :: num_vars, method
-        integer :: num_steps
-        ! num_steps should be replaced by rtol and atol when adaptive step
-        ! sizing is implemented
+        real(kind=double) :: rtol, atol
         procedure(dxdt), pointer :: derivs
 
         integer :: num_points
@@ -56,10 +54,11 @@ program TestR3BP
         x0(4) = -2.00158510637908252240537862224d0
         num_vars = 4
         method = 101
-        num_steps = 24000
+        rtol = 1.0d-6
+        atol = 1.0d-12
         derivs => R3BPDeriv
 
-        call Integrate(t0, tf, x0, num_vars, method, num_steps, derivs, &
+        call Integrate(t0, tf, x0, num_vars, method, rtol, atol, derivs, &
                 num_points, t, x)
 
         open(newunit=fout, file="TestR3BP.dat", action="WRITE", &

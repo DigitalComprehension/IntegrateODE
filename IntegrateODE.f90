@@ -7,6 +7,7 @@
 ! +------+----------+-------+
 ! |  101 | Midpoint |     2 |
 ! +------+----------+-------+
+!
 ! Each method has a corresponding Algorithm file which contains detailed
 ! information on its formula and usage.
 !
@@ -14,6 +15,7 @@
 ! It must be given to the Integrate function so that it can be filled by the
 ! algorithm program and accessed by the user. Memory allocation is handeled
 ! inside the process.
+!
 ! The Output type consists of three parameters:
 !       num_points is the number of points calculated, used to loop through
 !               the array without overstepping the bounds. If it is set to -1
@@ -42,16 +44,14 @@ module IntegrateODE
         end interface
 
 contains
-        subroutine Integrate(t0, tf, x0, num_vars, method, num_steps, derivs, &
-                        num_points, t, x)
+        subroutine Integrate(t0, tf, x0, num_vars, method, rtol, atol, &
+                        derivs, num_points, t, x)
 
                 real(kind=double), intent(in) :: t0, tf, x0(:)
 
                 integer, intent(in) :: num_vars, method
 
-                integer, intent(in) :: num_steps
-                ! This will be replaced by the tolerances rtol and atol when
-                ! adaptive step-sizing is implemented
+                real(kind=double), intent(in) :: rtol, atol
 
                 procedure(dxdt), pointer :: derivs
 
@@ -62,8 +62,7 @@ contains
                 select case (method)
                         case (101)
                                 call MidpointController(t0, tf, x0, num_vars, &
-                                        num_steps, derivs, num_points,&
-                                        t, x)
+                                        rtol, atol, derivs, num_points, t, x)
                         case default
                                 write(*,*) "Error: Chosen method is invalid"
                                 write(*,*) "Exiting..."
