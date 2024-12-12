@@ -2,11 +2,12 @@
 !
 ! The Integrate function accepts the variable method, an integer code which
 ! corresponds to the chosen algorithm. Currently implemented algorithms are:
-! +------+----------+-------+
-! | Code |  Method  | Order |
-! +------+----------+-------+
-! |  101 | Midpoint |     2 |
-! +------+----------+-------+
+! +------+------------------+-------+
+! | Code |      Method      | Order |
+! +------+------------------+-------+
+! |  101 | Midpoint         |     2 |
+! |  110 | Bogacki–Shampine |     3 |
+! +------+------------------+-------+
 !
 ! Each method has a corresponding Algorithm file which contains detailed
 ! information on its formula and usage.
@@ -30,6 +31,7 @@ module IntegrateODE
         use, intrinsic :: iso_fortran_env
         
         use AlgMidpoint, only: MidpointController
+        use AlgBogackiShampine, only: BogackiShampineController
         
         implicit none
 
@@ -62,6 +64,9 @@ contains
                 select case (method)
                         case (101)
                                 call MidpointController(t0, tf, x0, num_vars, &
+                                        rtol, atol, derivs, num_points, t, x)
+                        case (110)
+                                call BogackiShampineController(t0, tf, x0, num_vars, &
                                         rtol, atol, derivs, num_points, t, x)
                         case default
                                 write(*,*) "Error: Chosen method is invalid"

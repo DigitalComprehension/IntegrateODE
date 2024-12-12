@@ -33,7 +33,7 @@ program TestChaotic
         x0(2) = 0
         x0(3) = 0
         num_vars = 3
-        method = 101
+        method = 110
         rtol = 1.0d-10
         atol = 1.0d-12
         derivs => ChaoticDeriv
