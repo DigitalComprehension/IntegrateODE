@@ -27,8 +27,7 @@ contains
                 real(kind=double) :: t_step, x_old(num_vars)
                 real(kind=double) :: x_new(num_vars), x_embed(num_vars)
                 real(kind=double) :: h, h_new, errscale(num_vars), error
-                real(kind=double), allocatable :: tmp_t(:), tmp_x(:,:)
-                integer :: i, out_size, alloc_stat1, alloc_stat2
+                integer :: i, out_size, alloc_result
 
                 integer, parameter :: INIT_ALLOC = 16
                 real(kind=double), parameter :: SAFETY_FACTOR = 0.9
@@ -66,8 +65,8 @@ contains
                                 ! Step rejected, resize h
                                 h_new = h * sqrt(1/error) * SAFETY_FACTOR
                                 if (t_step + h_new == t_step) then
-                                        write(*,*) "Effectively zero step size"
-                                        write(*,*) "Try lowering tolerance"
+                                        write(error_unit,*) "Effectively zero step size"
+                                        write(error_unit,*) "Try lowering tolerance"
 
                                         ! Maybe force a larger step instead of
                                         ! aborting the procedure here?
@@ -82,38 +81,15 @@ contains
 
                         ! Check if we need more space
                         if (num_points > out_size) then
-                                ! Allocation routine
-                                alloc_stat1 = 0
-                                alloc_stat2 = 0
+                                call ResizeOutput(t, x, num_vars, out_size, &
+                                        alloc_result)
 
-                                allocate(tmp_t(out_size*2), stat=alloc_stat1)
-
-                                allocate(tmp_x(num_vars, out_size*2), &
-                                        stat=alloc_stat2)
-
-                                ! Check for allocation failure
-                                if (alloc_stat1/=0 .or. alloc_stat2/=0) then
-                                        write(*,*) "Out of memory!"
-                                        write(*,*) "Aborting integration"
-
-                                        if (alloc_stat2 /= 0) deallocate(tmp_t)
-
+                                if (alloc_result == -1) then
+                                        ! Allocation failure has occured
                                         ! User can still keep successful steps
                                         num_points = num_points - 1
-
                                         return
                                 end if
-
-                                ! Transfer data to new allocation
-                                tmp_t(1:out_size) = t(1:out_size)
-                                do i = 1,num_vars
-                                        tmp_x(i,1:out_size) = x(i,1:out_size)
-                                end do
-
-                                call move_alloc(tmp_t, t)
-                                call move_alloc(tmp_x, x)
-
-                                out_size = out_size * 2
                         end if
 
                         t_step = t_step + h
@@ -127,10 +103,12 @@ contains
                         if (t_step + h_new > tf) then
                                 h_new = tf - t_step
                         else if (t_step + h_new == t_step) then
-                                write(*,*) "Effectively zero step size"
-                                write(*,*) "Try lowering tolerance"
-                                write(*,*) "Forcing larger step..."
-                                cycle
+                                write(error_unit,*) "Effectively zero step size"
+                                write(error_unit,*) "Try lowering tolerance"
+
+                                ! Maybe force a larger step instead of
+                                ! aborting the procedure here?
+                                return
                         end if
 
                         h = h_new
@@ -153,5 +131,58 @@ contains
                 call derivs(t+h/2, xout, dx2)
                 xout = xin + h*dx2
         end subroutine MidpointStep
+
+        subroutine ResizeOutput(t, x, num_vars, out_size, alloc_result)
+                ! Allocation routine for when more space is needed to store
+                ! steps. Attempts to double the size of t() and x(). Upon
+                ! success the new memory is usable. If allocation fails, a
+                ! message is output to stderr and alloc_result is set to -1
+                ! so the controller routine can abort.
+
+                real(kind=double), allocatable, intent(inout) :: t(:), x(:,:)
+                integer, intent(in) :: num_vars
+                integer, intent(inout) :: out_size
+                integer, intent(out) :: alloc_result
+                ! Signal to the parent routine for allocation success or
+                ! failure. Upon success alloc_result is set to 0, upon failure
+                ! it is set to -1.
+                
+                real(kind=double), allocatable :: tmp_t(:), tmp_x(:,:)
+                integer :: i, alloc_stat1, alloc_stat2
+
+                alloc_stat1 = 0
+                alloc_stat2 = 0
+
+                allocate(tmp_t(out_size*2), stat=alloc_stat1)
+
+                allocate(tmp_x(num_vars, out_size*2), &
+                        stat=alloc_stat2)
+
+                if (alloc_stat1/=0 .or. alloc_stat2/=0) then
+                        ! Allocation failure
+                        write(error_unit,*) "Out of memory!"
+                        write(error_unit,*) "Aborting integration"
+
+                        alloc_result = -1
+
+                        if (alloc_stat2 /= 0) deallocate(tmp_t)
+
+                        return
+                end if
+
+                ! Allocation success
+                alloc_result = 0
+
+                ! Transfer data to new allocation
+                tmp_t(1:out_size) = t(1:out_size)
+                do i = 1,num_vars
+                        tmp_x(i,1:out_size) = x(i,1:out_size)
+                end do
+
+                call move_alloc(tmp_t, t)
+                call move_alloc(tmp_x, x)
+
+                out_size = out_size * 2
+        end subroutine ResizeOutput
 
 end module AlgMidpoint

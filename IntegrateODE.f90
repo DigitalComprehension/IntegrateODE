@@ -7,6 +7,7 @@
 ! +------+------------------+-------+
 ! |  101 | Midpoint         |     2 |
 ! |  110 | Bogacki–Shampine |     3 |
+! |  130 | Dormand-Prince   |     5 |
 ! +------+------------------+-------+
 !
 ! Each method has a corresponding Algorithm file which contains detailed
@@ -32,6 +33,7 @@ module IntegrateODE
         
         use AlgMidpoint, only: MidpointController
         use AlgBogackiShampine, only: BogackiShampineController
+        use AlgDormandPrince, only: DormandPrinceController
         
         implicit none
 
@@ -67,6 +69,9 @@ contains
                                         rtol, atol, derivs, num_points, t, x)
                         case (110)
                                 call BogackiShampineController(t0, tf, x0, num_vars, &
+                                        rtol, atol, derivs, num_points, t, x)
+                        case (130)
+                                call DormandPrinceController(t0, tf, x0, num_vars, &
                                         rtol, atol, derivs, num_points, t, x)
                         case default
                                 write(*,*) "Error: Chosen method is invalid"

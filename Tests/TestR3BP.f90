@@ -53,7 +53,7 @@ program TestR3BP
         x0(3) = 0
         x0(4) = -2.00158510637908252240537862224d0
         num_vars = 4
-        method = 110
+        method = 130
         rtol = 1.0d-6
         atol = 1.0d-12
         derivs => R3BPDeriv

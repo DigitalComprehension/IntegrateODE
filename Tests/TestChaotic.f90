@@ -34,8 +34,8 @@ program TestChaotic
         x0(3) = 0
         num_vars = 3
         method = 110
-        rtol = 1.0d-10
-        atol = 1.0d-12
+        rtol = 1.0d-12
+        atol = 1.0d-14
         derivs => ChaoticDeriv
 
         call Integrate(t0, tf, x0, num_vars, method, rtol, atol, derivs, &
@@ -59,7 +59,7 @@ contains
 
                 dx(1) = x(2)
                 dx(2) = x(3)
-                dx(3) = -0.6*x(3) - x(2) + abs(x(1)) - 1
+                dx(3) = -0.6d0*x(3) - x(2) + abs(x(1)) - 1
                 
                 return
         end subroutine ChaoticDeriv
