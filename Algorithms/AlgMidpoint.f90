@@ -63,7 +63,7 @@ contains
                                 if (error <= 1) exit
 
                                 ! Step rejected, resize h
-                                h_new = h * sqrt(1/error) * SAFETY_FACTOR
+                                h_new = h * SAFETY_FACTOR * min(max(sqrt(1/error), 0.2), 1.0)
                                 if (t_step + h_new == t_step) then
                                         write(error_unit,*) "Effectively zero step size"
                                         write(error_unit,*) "Try lowering tolerance"
@@ -99,7 +99,7 @@ contains
                         x_old = x_new
 
                         ! Resize h for next step
-                        h_new = h * sqrt(1/error) * SAFETY_FACTOR
+                        h_new = h * SAFETY_FACTOR * min(max(sqrt(1/error), 0.2), 2.0)
                         if (t_step + h_new > tf) then
                                 h_new = tf - t_step
                         else if (t_step + h_new == t_step) then
