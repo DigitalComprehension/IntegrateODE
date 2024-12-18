@@ -39,6 +39,9 @@ module IntegrateODE
 
         integer, parameter :: double = selected_real_kind(real64)
 
+        ! Interface which describes the form of the user supplied subroutine
+        ! which is given through derivs. Given a point (t,x) in the state space
+        ! the function returns dx, the derivative of each dependant variable.
         abstract interface
                 subroutine dxdt(t,x,dx)
                         import
@@ -48,6 +51,9 @@ module IntegrateODE
         end interface
 
 contains
+        ! Function called by user to initiate numerical integration. Passes
+        ! user arguments to the appropriate algorithm controller based on
+        ! method parameter.
         subroutine Integrate(t0, tf, x0, num_vars, method, rtol, atol, &
                         derivs, num_points, t, x)
 
@@ -76,7 +82,7 @@ contains
                         case default
                                 write(*,*) "Error: Chosen method is invalid"
                                 write(*,*) "Exiting..."
-                                ! Cleanup
+
                                 num_points = -1 ! Signal error to user
                 end select
 

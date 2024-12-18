@@ -1,3 +1,6 @@
+FC = gfortran
+AR = ar rcs
+
 ALG = $(wildcard Algorithms/*.f90)
 TEST = $(wildcard Tests/*.f90)
 
@@ -11,19 +14,19 @@ TESTEXEC = $(TEST:%.f90=%)
 all: IntegrateODE.a $(TESTEXEC)
 
 IntegrateODE.a: IntegrateODE.o $(ALGOBJ)
-	ar rcs $@ $^
+	$(AR) $@ $^
 
 IntegrateODE.o: IntegrateODE.f90 $(ALGOBJ)
-	gfortran -c $< -o $@
+	$(FC) -c $< -o $@
 
 $(ALGOBJ): Algorithms/%.o: Algorithms/%.f90
-	gfortran -c $< -o $@
+	$(FC) -c $< -o $@
 
 $(TESTOBJ): Tests/%.o: Tests/%.f90
-	gfortran -c $< -o $@
+	$(FC) -c $< -o $@
 
 Tests/%: Tests/%.o IntegrateODE.a
-	gfortran $< IntegrateODE.a -o $@ -z execstack
+	$(FC) $< IntegrateODE.a -o $@ -z execstack
 
 clean:
 	rm -f $(ALGOBJ) IntegrateODE.a IntegrateODE.o integrateode.mod \

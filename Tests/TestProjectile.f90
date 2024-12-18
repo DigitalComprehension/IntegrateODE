@@ -11,6 +11,10 @@
 !
 ! Because this system has an analytic solution, the solution is calculated
 ! directly and output next to the numerical evaluation for error analysis.
+!
+! Methods of order higher than 2 do this problem in one or two steps, which
+! skips over most of the trajectory. A maximum step size parameter should be
+! implemented into the Integrate function so that this can be controlled.
 
 program TestProjectile
         use IntegrateODE
