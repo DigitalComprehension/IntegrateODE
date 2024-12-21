@@ -5,6 +5,7 @@
 ! +------+------------------+-------+
 ! | Code |      Method      | Order |
 ! +------+------------------+-------+
+! |  100 | Euler            |     1 |
 ! |  101 | Midpoint         |     2 |
 ! |  110 | Bogacki–Shampine |     3 |
 ! |  130 | Dormand-Prince   |     5 |
@@ -31,6 +32,7 @@
 module IntegrateODE
         use, intrinsic :: iso_fortran_env
         
+        use AlgEuler, only: EulerController
         use AlgMidpoint, only: MidpointController
         use AlgBogackiShampine, only: BogackiShampineController
         use AlgDormandPrince, only: DormandPrinceController
@@ -70,6 +72,9 @@ contains
 
                 ! Call subroutine in algorithm file based on method
                 select case (method)
+                        case (100)
+                                call EulerController(t0, tf, x0, num_vars, &
+                                        rtol, atol, derivs, num_points, t, x)
                         case (101)
                                 call MidpointController(t0, tf, x0, num_vars, &
                                         rtol, atol, derivs, num_points, t, x)

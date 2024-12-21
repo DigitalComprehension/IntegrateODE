@@ -29,9 +29,9 @@ program TestExponential
         tf = 1
         x0(1) = 1
         num_vars = 1
-        method = 101
-        rtol = 1.0d-3
-        atol = 1.0d-6
+        method = 100
+        rtol = 1.0d-6
+        atol = 1.0d-12
         derivs => ExpDeriv
 
         call Integrate(t0, tf, x0, num_vars, method, rtol, atol, derivs, &
@@ -41,7 +41,7 @@ program TestExponential
                 status="REPLACE")
 
         do i = 1, num_points
-                write(fout,*) t(i), x(1,i), exp(-1.0d0*t(i))
+                write(fout,*) t(i), x(1,i), exp(-15.0d0*t(i))
         end do
 
         stop 0
@@ -53,7 +53,7 @@ contains
                 real(kind=double), intent(in) :: t, x(:)
                 real(kind=double), intent(out) :: dx(:)
 
-                real(kind=double), parameter :: k = -1.0d0
+                real(kind=double), parameter :: k = -15.0d0
 
                 dx(1)= k*x(1)
                 

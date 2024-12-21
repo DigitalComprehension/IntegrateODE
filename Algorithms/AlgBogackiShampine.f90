@@ -179,7 +179,7 @@ contains
 
                         ! Resize h for next step
                         h_new = h * SAFETY_FACTOR * &
-                                min(max(sqrt(1/error), MIN_RATIO), MAX_RATIO)
+                                min(max((1/error)**(1.0/3.0), MIN_RATIO), MAX_RATIO)
                         
                         ! Check if the new step goes past the end of the interval
                         if (t_step + h_new > tf) then
